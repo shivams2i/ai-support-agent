@@ -1,0 +1,33 @@
+# Local development.
+#   Database only:          docker compose up -d
+#   Database + backend:     docker compose --profile app up -d --build   (no Java needed on your machine)
+# Values like ${GEMINI_API_KEY} are read from the .env file next to this file.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: shopeasy
+      POSTGRES_USER: shopeasy
+      POSTGRES_PASSWORD: shopeasy
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    profiles: ["app"]
+    build: .
+    depends_on:
+      - postgres
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/shopeasy
+      DATABASE_USERNAME: shopeasy
+      DATABASE_PASSWORD: shopeasy
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      ALLOWED_ORIGINS: http://localhost:5173
+
+volumes:
+  pgdata:

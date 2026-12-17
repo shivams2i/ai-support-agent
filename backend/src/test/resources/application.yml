@@ -1,0 +1,23 @@
+# Test settings: in-memory H2 database, no real API key needed.
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:test-key}
+        chat:
+          options:
+            model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    mcp:
+      server:
+        enabled: false
+
+agent:
+  max-steps: 8
+  allowed-origins: http://localhost:5173

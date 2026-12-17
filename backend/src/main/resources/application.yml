@@ -1,0 +1,35 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: support-agent
+  datasource:
+    # Either set DATABASE_URL (full JDBC url), or DB_HOST / DB_PORT / DB_NAME (Render fills these).
+    url: ${DATABASE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:shopeasy}}
+    username: ${DATABASE_USERNAME:${DB_USER:shopeasy}}
+    password: ${DATABASE_PASSWORD:${DB_PASSWORD:shopeasy}}
+  jpa:
+    hibernate:
+      ddl-auto: update   # creates/updates tables from the entities (fine for a small project)
+    open-in-view: false
+  mvc:
+    async:
+      request-timeout: 180000
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:missing-key}
+        chat:
+          options:
+            model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+            temperature: 0.2
+    mcp:
+      server:
+        name: shopeasy-mcp
+        version: 1.0.0
+        protocol: STREAMABLE   # MCP endpoint: POST/GET /mcp
+
+agent:
+  max-steps: ${AGENT_MAX_STEPS:8}
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173}

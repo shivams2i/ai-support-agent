@@ -1,0 +1,30 @@
+# Render Blueprint: one web service (backend + React app) and one free PostgreSQL database.
+# The only value you type yourself is GEMINI_API_KEY. See docs/DEPLOY.md.
+services:
+  - type: web
+    name: shopeasy-support-agent
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/customers
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false            # Render asks you for this value
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: DB_HOST
+        fromDatabase: { name: shopeasy-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: shopeasy-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: shopeasy-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: shopeasy-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: shopeasy-db, property: password }
+
+databases:
+  - name: shopeasy-db
+    plan: free
+    databaseName: shopeasy
+    user: shopeasy
